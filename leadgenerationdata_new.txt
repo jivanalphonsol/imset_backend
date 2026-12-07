@@ -1,0 +1,83 @@
+USE [webseo]
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+-- =============================================
+-- dbo.leadgenerationdata
+-- Change: added @type = 'InsertLead' (Request-a-Quote form), copied from alpha.leadgenerationdata.
+--         @customeremail widened from VARCHAR(30) to VARCHAR(100) so longer emails do not fail.
+-- =============================================
+ALTER PROCEDURE [dbo].[leadgenerationdata]
+	@type VARCHAR(20),
+	@Companyname VARCHAR(300) = NULL,
+	@customername VARCHAR(100) = NULL,
+	@customeremail VARCHAR(100) = NULL,
+	@customermobileno numeric = NULL,
+	@message VARCHAR(500) = NULL,
+	@subject VARCHAR(500) = NULL,
+	@source VARCHAR(50) = NULL,
+	@Product_BUY_Type_Id INT = NULL,
+	@Quantity_Id INT = NULL,
+	@Equipment_Id INT = NULL,
+	@customermobilenumber varchar(20) = NULL,
+
+	@massage varchar(100) = NULL OUTPUT,
+	@Id INT = NULL OUT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	IF (@type = 'AddData')
+	BEGIN
+		IF (@customername NOT LIKE '%Crypo%' AND @customername NOT LIKE '%Crypto%' AND @customername NOT LIKE '%Cryto%'
+			AND @customername NOT LIKE '%Mike%' AND @customeremail NOT LIKE '%mymails%'
+			AND @customername NOT LIKE '%mail.ru%' AND @message NOT LIKE '%pussy%' AND @message NOT LIKE '%dating%'
+			AND @customername NOT LIKE '%lubpast%' AND @customername NOT LIKE '%SydayDyef%'
+			AND @customername NOT LIKE '%ThadiaLam%' AND @message NOT LIKE '%fuck%' AND @message NOT LIKE '%???%'
+			AND @message NOT LIKE '%intimate%'
+		)
+		BEGIN
+			INSERT INTO alpha.leadgen
+				(customername, custmobileno, customeremail, message, subject, source, inserteddate)
+			VALUES
+				(@customername, CAST(@customermobileno AS numeric), @customeremail, @message, @subject, @source, GETDATE())
+
+			SELECT @massage = 'Save Data Successfully', @id = 1
+		END
+		ELSE
+		BEGIN
+			SELECT @massage = 'Save Data Successfully', @id = 0
+		END
+	END
+
+	-- Request-a-Quote form
+	ELSE IF (@type = 'InsertLead')
+	BEGIN
+		IF @customeremail NOT LIKE '%.godaddy%'
+		   AND @customeremail NOT IN ('septon36giannixi@gmail.com', 'swxjlisampi@bagat-1.ru', 'mikeKariZeme@gmail.com',
+		                              'gkuoxtocikr@bagat-3.store', 'alenahom@moneyultra.com')
+		BEGIN
+			INSERT INTO alpha.leadgeneration
+				(Companyname, Customername, Customertmobileno, Customeremail, Specification_message,
+				 Equipment_Id, Product_BUY_Type_Id, Quantity_Id, Source, isactive, createddate)
+			VALUES
+				(@Companyname, @customername, @customermobilenumber, @customeremail, @message,
+				 @Equipment_Id, @Product_BUY_Type_Id, @Quantity_Id, @source, 1, GETDATE())
+
+			SELECT @massage = 'Save Data Successfully', @id = 1
+		END
+		ELSE
+		BEGIN
+			-- blocked spam address: reported as handled, nothing saved
+			SELECT @massage = 'Save Data Successfully', @id = 0
+		END
+	END
+
+	ELSE
+	BEGIN
+		SELECT @massage = 'Unknown type', @id = 0
+	END
+END
+GO

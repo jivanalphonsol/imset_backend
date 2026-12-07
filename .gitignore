@@ -1,0 +1,6 @@
+bin/
+obj/
+.vs/
+ErrorFile/
+ImsetAPI/wwwroot/Blogimage/
+ImsetAPI/wwwroot/ProductCatalogues/
